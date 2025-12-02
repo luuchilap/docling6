@@ -1,0 +1,800 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": "1",
+        "title": "Setup Project Environment",
+        "description": "Initialize the project environment with necessary dependencies and configurations.",
+        "details": "Create a Python virtual environment and install dependencies listed in `requirements.txt`. Set up Docker Compose for Milvus Standalone. Configure environment variables for OpenAI API keys and Milvus mode.",
+        "testStrategy": "Verify that all dependencies are installed correctly and that Docker services start without errors.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create Python Virtual Environment",
+            "description": "Set up a Python virtual environment for the project.",
+            "dependencies": [],
+            "details": "Use `venv` to create a virtual environment and activate it.",
+            "status": "done",
+            "testStrategy": "Verify activation and Python version.",
+            "updatedAt": "2025-12-02T14:19:31.166Z",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Install Project Dependencies",
+            "description": "Install all necessary Python packages from `requirements.txt`.",
+            "dependencies": [
+              1
+            ],
+            "details": "Run `pip install -r requirements.txt` to install dependencies.",
+            "status": "done",
+            "testStrategy": "Check for successful installation without errors.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:19:31.168Z"
+          },
+          {
+            "id": 3,
+            "title": "Set Up Docker Compose for Milvus",
+            "description": "Configure and start Docker Compose for Milvus Standalone.",
+            "dependencies": [
+              2
+            ],
+            "details": "Use the provided `docker-compose.yml` to set up Milvus.",
+            "status": "done",
+            "testStrategy": "Ensure Milvus services start without errors.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:19:31.169Z"
+          },
+          {
+            "id": 4,
+            "title": "Configure Environment Variables",
+            "description": "Set up environment variables for OpenAI API keys and Milvus mode.",
+            "dependencies": [
+              3
+            ],
+            "details": "Create a `.env` file and add necessary API keys and configurations.",
+            "status": "done",
+            "testStrategy": "Verify that environment variables are accessible in the application.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:19:31.170Z"
+          },
+          {
+            "id": 5,
+            "title": "Verify Environment Setup",
+            "description": "Ensure the project environment is correctly set up and functional.",
+            "dependencies": [
+              4
+            ],
+            "details": "Run a test script to check if all components are working together.",
+            "status": "done",
+            "testStrategy": "Test script should confirm successful setup of all components.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:19:31.170Z"
+          }
+        ],
+        "updatedAt": "2025-12-02T14:19:31.170Z"
+      },
+      {
+        "id": "2",
+        "title": "Implement SQLite Schema and Helpers",
+        "description": "Create SQLite database schema and helper functions for CRUD operations.",
+        "details": "Define tables for `users`, `sessions`, `files`, `conversations`, and `messages` in `files.db`. Implement helper functions in `database.py` for creating, reading, updating, and deleting records.",
+        "testStrategy": "Write unit tests to ensure all CRUD operations work as expected and handle edge cases.",
+        "priority": "medium",
+        "dependencies": [
+          "1"
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define SQLite Tables",
+            "description": "Create tables for users, sessions, files, conversations, and messages in files.db.",
+            "dependencies": [],
+            "details": "Design and define the schema for each table, ensuring proper data types and constraints.",
+            "status": "done",
+            "testStrategy": "Verify tables are created correctly by checking schema in SQLite browser.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:21:07.638Z"
+          },
+          {
+            "id": 2,
+            "title": "Implement CRUD Helpers for Users",
+            "description": "Develop helper functions for CRUD operations on the users table.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create functions in database.py to insert, update, delete, and fetch user records.",
+            "status": "done",
+            "testStrategy": "Write unit tests to ensure all user CRUD operations work as expected.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:21:07.639Z"
+          },
+          {
+            "id": 3,
+            "title": "Implement CRUD Helpers for Sessions",
+            "description": "Develop helper functions for CRUD operations on the sessions table.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create functions in database.py to insert, update, delete, and fetch session records.",
+            "status": "done",
+            "testStrategy": "Write unit tests to ensure all session CRUD operations work as expected.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:21:07.640Z"
+          },
+          {
+            "id": 4,
+            "title": "Implement CRUD Helpers for Files",
+            "description": "Develop helper functions for CRUD operations on the files table.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create functions in database.py to insert, update, delete, and fetch file records.",
+            "status": "done",
+            "testStrategy": "Write unit tests to ensure all file CRUD operations work as expected.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:21:07.640Z"
+          },
+          {
+            "id": 5,
+            "title": "Implement CRUD Helpers for Conversations and Messages",
+            "description": "Develop helper functions for CRUD operations on conversations and messages tables.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create functions in database.py to insert, update, delete, and fetch conversation and message records.",
+            "status": "done",
+            "testStrategy": "Write unit tests to ensure all conversation and message CRUD operations work as expected.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:21:07.641Z"
+          }
+        ],
+        "updatedAt": "2025-12-02T14:21:07.641Z"
+      },
+      {
+        "id": "3",
+        "title": "Implement Milvus Schema and Client",
+        "description": "Set up Milvus collection and client for storing and retrieving document embeddings.",
+        "details": "Define the `pdf_chunks` collection schema with fields `file_id`, `chunk_text`, and `embedding`. Configure HNSW index. Implement connection and utility functions in `milvus_client.py`.",
+        "testStrategy": "Test Milvus connection and ensure that data can be inserted and retrieved correctly.",
+        "priority": "medium",
+        "dependencies": [
+          "1"
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define Milvus Collection Schema",
+            "description": "Create the schema for the `pdf_chunks` collection in Milvus.",
+            "dependencies": [],
+            "details": "Define fields `file_id`, `chunk_text`, and `embedding` in the Milvus collection schema.",
+            "status": "done",
+            "testStrategy": "Verify schema creation by checking field definitions.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:22:15.060Z"
+          },
+          {
+            "id": 2,
+            "title": "Configure HNSW Index for Milvus",
+            "description": "Set up the HNSW index for efficient similarity search in Milvus.",
+            "dependencies": [
+              1
+            ],
+            "details": "Configure the HNSW index parameters for the `pdf_chunks` collection to optimize search performance.",
+            "status": "done",
+            "testStrategy": "Test index configuration by performing a sample search and checking response times.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:22:15.062Z"
+          },
+          {
+            "id": 3,
+            "title": "Implement Milvus Connection in milvus_client.py",
+            "description": "Establish a connection to the Milvus server in `milvus_client.py`.",
+            "dependencies": [
+              1
+            ],
+            "details": "Write code to connect to the Milvus server using the appropriate client library in `milvus_client.py`.",
+            "status": "done",
+            "testStrategy": "Test connection by attempting to connect and handle errors appropriately.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:22:15.063Z"
+          },
+          {
+            "id": 4,
+            "title": "Develop Utility Functions for Data Insertion",
+            "description": "Create functions to insert document embeddings into Milvus.",
+            "dependencies": [
+              3
+            ],
+            "details": "Implement utility functions in `milvus_client.py` for inserting data into the `pdf_chunks` collection.",
+            "status": "done",
+            "testStrategy": "Insert sample data and verify successful insertion by querying the collection.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:22:15.064Z"
+          },
+          {
+            "id": 5,
+            "title": "Implement Data Retrieval Functions",
+            "description": "Create functions to retrieve document embeddings from Milvus.",
+            "dependencies": [
+              4
+            ],
+            "details": "Develop functions in `milvus_client.py` to query and retrieve data from the `pdf_chunks` collection.",
+            "status": "done",
+            "testStrategy": "Retrieve sample data and verify correctness of the returned results.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:22:15.065Z"
+          }
+        ],
+        "updatedAt": "2025-12-02T14:22:15.065Z"
+      },
+      {
+        "id": "4",
+        "title": "Develop Document Parsing and Chunking",
+        "description": "Implement document parsing and chunking logic using Docling and pypdf.",
+        "details": "Use Docling for multi-format document parsing with a fallback to pypdf for PDFs. Implement chunking logic in `pdf_utils.py` with sentence-aware chunking of ~1000 chars and 200 overlap.",
+        "testStrategy": "Test parsing and chunking with various document formats to ensure text is extracted and chunked correctly.",
+        "priority": "medium",
+        "dependencies": [
+          "2",
+          "3"
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Integrate Docling for Multi-format Parsing",
+            "description": "Set up Docling to handle parsing of various document formats.",
+            "dependencies": [],
+            "details": "Install and configure Docling to parse documents in formats like DOCX, TXT, and HTML.",
+            "status": "done",
+            "testStrategy": "Test parsing with sample DOCX, TXT, and HTML files.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:23:12.667Z"
+          },
+          {
+            "id": 2,
+            "title": "Implement PDF Parsing with pypdf",
+            "description": "Use pypdf as a fallback for parsing PDF documents.",
+            "dependencies": [
+              1
+            ],
+            "details": "Install pypdf and implement parsing logic in `pdf_utils.py` for PDF documents.",
+            "status": "done",
+            "testStrategy": "Test PDF parsing with various PDF files to ensure text extraction.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:23:12.668Z"
+          },
+          {
+            "id": 3,
+            "title": "Develop Sentence-aware Chunking Logic",
+            "description": "Create chunking logic for documents with sentence awareness.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Implement chunking in `pdf_utils.py` to create chunks of ~1000 characters with 200 character overlap.",
+            "status": "done",
+            "testStrategy": "Verify chunking with different document types to ensure correct chunk sizes and overlaps.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:23:12.670Z"
+          },
+          {
+            "id": 4,
+            "title": "Integrate Parsing and Chunking Functions",
+            "description": "Combine parsing and chunking functionalities into a cohesive workflow.",
+            "dependencies": [
+              3
+            ],
+            "details": "Ensure parsed text is passed to the chunking logic seamlessly within `pdf_utils.py`.",
+            "status": "done",
+            "testStrategy": "Test the integrated parsing and chunking process with multi-format documents.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:23:12.671Z"
+          },
+          {
+            "id": 5,
+            "title": "Validate Document Parsing and Chunking",
+            "description": "Conduct comprehensive testing of the entire parsing and chunking process.",
+            "dependencies": [
+              4
+            ],
+            "details": "Run tests on various document types to ensure parsing and chunking are accurate and efficient.",
+            "status": "done",
+            "testStrategy": "Use a diverse set of documents to test and validate the complete process.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:23:12.672Z"
+          }
+        ],
+        "updatedAt": "2025-12-02T14:23:12.672Z"
+      },
+      {
+        "id": "5",
+        "title": "Implement RAG Logic",
+        "description": "Develop the Retrieval-Augmented Generation logic for embedding and querying.",
+        "details": "Implement `rag.py` to handle embedding generation using OpenAI, query embedding, context retrieval from Milvus, and answer generation with OpenAI chat completion.",
+        "testStrategy": "Validate that queries return accurate answers with relevant context using test documents.",
+        "priority": "medium",
+        "dependencies": [
+          "4"
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Set Up OpenAI Embedding Generation",
+            "description": "Implement embedding generation using OpenAI API.",
+            "dependencies": [],
+            "details": "Create functions in `rag.py` to generate embeddings from input text using OpenAI's API.",
+            "status": "done",
+            "testStrategy": "Verify embeddings are generated correctly for sample inputs.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:24:07.246Z"
+          },
+          {
+            "id": 2,
+            "title": "Implement Query Embedding Functionality",
+            "description": "Develop logic to create embeddings for query inputs.",
+            "dependencies": [
+              1
+            ],
+            "details": "Add functionality in `rag.py` to convert user queries into embeddings using OpenAI.",
+            "status": "done",
+            "testStrategy": "Ensure query embeddings match expected format and quality.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:24:07.251Z"
+          },
+          {
+            "id": 3,
+            "title": "Integrate Milvus for Context Retrieval",
+            "description": "Connect to Milvus to retrieve context based on query embeddings.",
+            "dependencies": [
+              2
+            ],
+            "details": "Implement context retrieval logic in `rag.py` using Milvus to find relevant document chunks.",
+            "status": "done",
+            "testStrategy": "Test retrieval accuracy with predefined queries and documents.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:24:07.255Z"
+          },
+          {
+            "id": 4,
+            "title": "Develop Answer Generation with OpenAI",
+            "description": "Use OpenAI chat completion to generate answers from retrieved context.",
+            "dependencies": [
+              3
+            ],
+            "details": "Create functions in `rag.py` to generate answers using OpenAI's chat completion based on retrieved context.",
+            "status": "done",
+            "testStrategy": "Validate answer relevance and accuracy with test cases.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:24:07.256Z"
+          },
+          {
+            "id": 5,
+            "title": "End-to-End Testing of RAG Logic",
+            "description": "Conduct comprehensive testing of the entire RAG pipeline.",
+            "dependencies": [
+              4
+            ],
+            "details": "Perform end-to-end tests to ensure the RAG logic works seamlessly from embedding to answer generation.",
+            "status": "done",
+            "testStrategy": "Run integration tests with various scenarios to ensure system reliability.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:24:07.257Z"
+          }
+        ],
+        "updatedAt": "2025-12-02T14:24:07.257Z"
+      },
+      {
+        "id": "6",
+        "title": "Develop Authentication Utilities",
+        "description": "Implement authentication logic including token generation and validation.",
+        "details": "Implement `auth.py` for password hashing with bcrypt, token generation, and session validation. Create `get_current_user` dependency for FastAPI routes.",
+        "testStrategy": "Test login and token validation to ensure secure access to protected endpoints.",
+        "priority": "medium",
+        "dependencies": [
+          "2"
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Set Up Password Hashing with bcrypt",
+            "description": "Implement password hashing using bcrypt in auth.py.",
+            "dependencies": [],
+            "details": "Use bcrypt to hash passwords securely. Ensure the implementation includes functions for both hashing and verifying passwords.",
+            "status": "done",
+            "testStrategy": "Write unit tests to verify password hashing and verification.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:27:16.565Z"
+          },
+          {
+            "id": 2,
+            "title": "Implement Token Generation Logic",
+            "description": "Create functions to generate authentication tokens.",
+            "dependencies": [
+              1
+            ],
+            "details": "Use a library like PyJWT to generate JWT tokens. Ensure tokens include necessary claims such as user ID and expiration.",
+            "status": "done",
+            "testStrategy": "Test token generation to ensure tokens are valid and contain correct claims.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:27:16.567Z"
+          },
+          {
+            "id": 3,
+            "title": "Develop Token Validation Functionality",
+            "description": "Implement logic to validate authentication tokens.",
+            "dependencies": [
+              2
+            ],
+            "details": "Create functions to decode and validate JWT tokens. Handle token expiration and invalid tokens gracefully.",
+            "status": "done",
+            "testStrategy": "Test token validation with valid and invalid tokens to ensure proper handling.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:27:16.569Z"
+          },
+          {
+            "id": 4,
+            "title": "Create get_current_user Dependency for FastAPI",
+            "description": "Develop a FastAPI dependency to retrieve the current user from the token.",
+            "dependencies": [
+              3
+            ],
+            "details": "Implement get_current_user to extract user information from the token and handle unauthorized access.",
+            "status": "done",
+            "testStrategy": "Test the dependency with FastAPI routes to ensure it correctly retrieves user information.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:27:16.570Z"
+          },
+          {
+            "id": 5,
+            "title": "Integrate Session Validation Logic",
+            "description": "Implement session validation to manage user sessions.",
+            "dependencies": [
+              4
+            ],
+            "details": "Develop logic to track active sessions and validate them against incoming requests. Ensure sessions are invalidated upon logout.",
+            "status": "done",
+            "testStrategy": "Test session validation to ensure sessions are correctly managed and invalidated.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:27:16.571Z"
+          }
+        ],
+        "updatedAt": "2025-12-02T14:27:16.571Z"
+      },
+      {
+        "id": "7",
+        "title": "Build FastAPI Application",
+        "description": "Develop the FastAPI application with necessary endpoints and middleware.",
+        "details": "Create `main.py` to initialize the FastAPI app, set up CORS, and define routes for `/login`, `/upload-pdf`, `/query`, `/files`, `/conversations`, and `/inspect-vectors`.",
+        "testStrategy": "Use Postman or curl to test each endpoint for correct functionality and error handling.",
+        "priority": "medium",
+        "dependencies": [
+          "5",
+          "6"
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Initialize FastAPI Application",
+            "description": "Create the main FastAPI application instance in `main.py`.",
+            "dependencies": [
+              5,
+              6
+            ],
+            "details": "Set up a new FastAPI instance in `main.py` and configure the application settings.",
+            "status": "done",
+            "testStrategy": "Run the application and check if it starts without errors.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:28:24.590Z"
+          },
+          {
+            "id": 2,
+            "title": "Set Up CORS Middleware",
+            "description": "Implement CORS middleware to handle cross-origin requests.",
+            "dependencies": [
+              1
+            ],
+            "details": "Use FastAPI's CORS middleware to allow requests from specific origins.",
+            "status": "done",
+            "testStrategy": "Test CORS configuration by making requests from different origins.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:28:24.591Z"
+          },
+          {
+            "id": 3,
+            "title": "Define Authentication Endpoint",
+            "description": "Create the `/login` endpoint for user authentication.",
+            "dependencies": [
+              2
+            ],
+            "details": "Implement the `/login` route using FastAPI, integrating with the authentication utilities from Task 6.",
+            "status": "done",
+            "testStrategy": "Use Postman to test login functionality and ensure token generation.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:28:24.592Z"
+          },
+          {
+            "id": 4,
+            "title": "Implement File Upload and Query Endpoints",
+            "description": "Develop the `/upload-pdf` and `/query` endpoints for file handling and querying.",
+            "dependencies": [
+              3
+            ],
+            "details": "Create routes for `/upload-pdf` to handle file uploads and `/query` to process queries using RAG logic.",
+            "status": "done",
+            "testStrategy": "Upload a PDF and perform a query to verify correct processing.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:28:24.594Z"
+          },
+          {
+            "id": 5,
+            "title": "Create Additional Endpoints and Middleware",
+            "description": "Implement remaining endpoints and any additional middleware.",
+            "dependencies": [
+              4
+            ],
+            "details": "Define routes for `/files`, `/conversations`, and `/inspect-vectors`. Ensure middleware is correctly applied.",
+            "status": "done",
+            "testStrategy": "Test each endpoint using Postman to ensure they return expected results.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:28:24.595Z"
+          }
+        ],
+        "updatedAt": "2025-12-02T14:28:24.595Z"
+      },
+      {
+        "id": "8",
+        "title": "Scaffold React Frontend",
+        "description": "Set up the React frontend application with basic components and routing.",
+        "details": "Use Vite or CRA to scaffold the React app. Implement basic components like `Login`, `ChatInterface`, `FileUpload`, and `FileList`. Integrate with backend APIs.",
+        "testStrategy": "Ensure the frontend can communicate with the backend and perform basic operations like login and file upload.",
+        "priority": "medium",
+        "dependencies": [
+          "7"
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Initialize React Project",
+            "description": "Set up the React project using Vite or Create React App.",
+            "dependencies": [],
+            "details": "Use Vite or CRA to scaffold the initial React application structure.",
+            "status": "done",
+            "testStrategy": "Ensure the project builds and runs without errors.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:48:37.060Z"
+          },
+          {
+            "id": 2,
+            "title": "Create Basic Components",
+            "description": "Develop basic components like Login, ChatInterface, FileUpload, and FileList.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implement the components with basic UI elements and placeholders for functionality.",
+            "status": "done",
+            "testStrategy": "Render each component to verify it displays correctly.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:48:37.062Z"
+          },
+          {
+            "id": 3,
+            "title": "Set Up Routing",
+            "description": "Implement routing for navigation between components.",
+            "dependencies": [
+              2
+            ],
+            "details": "Use React Router to set up routes for each component, ensuring navigation works smoothly.",
+            "status": "done",
+            "testStrategy": "Test navigation between routes to ensure correct rendering.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:48:37.063Z"
+          },
+          {
+            "id": 4,
+            "title": "Integrate Backend APIs",
+            "description": "Connect frontend components to backend APIs for data exchange.",
+            "dependencies": [
+              3
+            ],
+            "details": "Use fetch or axios to call backend APIs from components like Login and FileUpload.",
+            "status": "done",
+            "testStrategy": "Verify API calls return expected data and handle errors gracefully.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:48:37.067Z"
+          },
+          {
+            "id": 5,
+            "title": "Test Frontend-Backend Integration",
+            "description": "Ensure the frontend communicates effectively with the backend.",
+            "dependencies": [
+              4
+            ],
+            "details": "Perform end-to-end tests to check login, file upload, and data retrieval functionalities.",
+            "status": "done",
+            "testStrategy": "Conduct manual tests to ensure all integrated features work as intended.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:48:37.069Z"
+          }
+        ],
+        "updatedAt": "2025-12-02T14:48:37.069Z"
+      },
+      {
+        "id": "9",
+        "title": "Enhance UX with Conversation Management",
+        "description": "Implement conversation management features in the frontend.",
+        "details": "Add components for conversation history, switching, and new conversation controls. Improve message rendering with `MessageBubble`.",
+        "testStrategy": "Test conversation flow to ensure users can start, resume, and switch conversations seamlessly.",
+        "priority": "medium",
+        "dependencies": [
+          "8"
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Design Conversation History Component",
+            "description": "Create a UI component to display conversation history.",
+            "dependencies": [],
+            "details": "Design a component that lists past conversations with timestamps and participants.",
+            "status": "done",
+            "testStrategy": "Verify that the component displays all past conversations correctly.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:53:23.700Z"
+          },
+          {
+            "id": 2,
+            "title": "Implement Conversation Switching Logic",
+            "description": "Enable users to switch between different conversations.",
+            "dependencies": [
+              1
+            ],
+            "details": "Develop logic to allow users to select and switch between conversations seamlessly.",
+            "status": "done",
+            "testStrategy": "Test switching functionality to ensure it updates the conversation view correctly.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:53:23.701Z"
+          },
+          {
+            "id": 3,
+            "title": "Develop New Conversation Controls",
+            "description": "Add controls for starting new conversations.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implement buttons or inputs that allow users to initiate new conversations.",
+            "status": "done",
+            "testStrategy": "Ensure new conversation controls create a new conversation entry and update the UI.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:53:23.703Z"
+          },
+          {
+            "id": 4,
+            "title": "Enhance Message Rendering with MessageBubble",
+            "description": "Improve the display of messages using the MessageBubble component.",
+            "dependencies": [],
+            "details": "Refactor message rendering to utilize the MessageBubble component for better UX.",
+            "status": "done",
+            "testStrategy": "Check that messages are displayed correctly and consistently using MessageBubble.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:53:23.704Z"
+          },
+          {
+            "id": 5,
+            "title": "Integrate and Test Conversation Management Features",
+            "description": "Combine all components and test the complete conversation management flow.",
+            "dependencies": [
+              2,
+              3,
+              4
+            ],
+            "details": "Integrate conversation history, switching, and new conversation controls into the main application.",
+            "status": "done",
+            "testStrategy": "Perform end-to-end testing to ensure all conversation management features work together smoothly.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:53:23.705Z"
+          }
+        ],
+        "updatedAt": "2025-12-02T14:53:23.705Z"
+      },
+      {
+        "id": "10",
+        "title": "Implement Vector Inspection UI",
+        "description": "Develop the UI for vector inspection and debugging.",
+        "details": "Create `VectorInspector` component to interact with `/inspect-vectors` endpoint. Display text chunks and optional vectors with filters and toggles for debug options.",
+        "testStrategy": "Verify that the inspector displays correct data and allows users to filter and view vector details.",
+        "priority": "medium",
+        "dependencies": [
+          "9"
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Design VectorInspector Component Layout",
+            "description": "Create the layout for the VectorInspector component.",
+            "dependencies": [],
+            "details": "Design the UI layout using Figma or a similar tool, focusing on displaying text chunks and vectors with filters and toggles.",
+            "status": "done",
+            "testStrategy": "Review design with stakeholders for feedback.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:56:07.764Z"
+          },
+          {
+            "id": 2,
+            "title": "Develop VectorInspector Component",
+            "description": "Implement the VectorInspector component in the codebase.",
+            "dependencies": [
+              1
+            ],
+            "details": "Use React to build the VectorInspector component, ensuring it can interact with the `/inspect-vectors` endpoint.",
+            "status": "done",
+            "testStrategy": "Unit test component rendering and interaction.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:56:07.766Z"
+          },
+          {
+            "id": 3,
+            "title": "Integrate Filters and Toggles",
+            "description": "Add filters and toggles for debugging options in the UI.",
+            "dependencies": [
+              2
+            ],
+            "details": "Implement UI controls for filtering text chunks and toggling vector display options within the VectorInspector component.",
+            "status": "done",
+            "testStrategy": "Test UI controls to ensure they update the display correctly.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:56:07.767Z"
+          },
+          {
+            "id": 4,
+            "title": "Connect to /inspect-vectors Endpoint",
+            "description": "Ensure the VectorInspector component fetches data from the endpoint.",
+            "dependencies": [
+              2
+            ],
+            "details": "Use Axios or Fetch API to retrieve data from `/inspect-vectors` and display it in the component.",
+            "status": "done",
+            "testStrategy": "Mock API responses to verify data is displayed correctly.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:56:07.768Z"
+          },
+          {
+            "id": 5,
+            "title": "Implement Debugging Features",
+            "description": "Add features to support vector inspection and debugging.",
+            "dependencies": [
+              3,
+              4
+            ],
+            "details": "Enhance the component with additional debugging features, such as highlighting specific vectors or text chunks.",
+            "status": "done",
+            "testStrategy": "Conduct user testing to ensure debugging features meet requirements.",
+            "parentId": "undefined",
+            "updatedAt": "2025-12-02T14:56:07.769Z"
+          }
+        ],
+        "updatedAt": "2025-12-02T14:56:07.769Z"
+      }
+    ],
+    "metadata": {
+      "version": "1.0.0",
+      "lastModified": "2025-12-02T14:56:07.769Z",
+      "taskCount": 10,
+      "completedCount": 10,
+      "tags": [
+        "master"
+      ]
+    }
+  }
+}

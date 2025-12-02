@@ -1,0 +1,15 @@
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pymilvus==2.3.4
+milvus==2.3.4
+openai>=1.12.0
+pypdf==3.17.4
+docling>=2.0.0
+python-dotenv==1.0.0
+pydantic>=2.6.0,<3.0.0
+python-multipart==0.0.6
+numpy>=1.24.0
+marshmallow==3.13.0
+passlib[bcrypt]==1.7.4
+environs<=9.5.0
+bcrypt==3.2.2

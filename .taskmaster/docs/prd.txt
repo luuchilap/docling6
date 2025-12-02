@@ -1,0 +1,191 @@
+<context>
+# Overview  
+This project is a full-stack Retrieval-Augmented Generation (RAG) application that lets authenticated users upload multi-format documents (PDF, Office files, HTML/MD/CSV, images) and ask natural language questions against them.  
+It targets technical and non-technical users who need a self-hostable, explainable document QA assistant with vector search (Milvus), OpenAI-based embeddings/answers, and a clean web UI.  
+The value comes from fast, reliable document understanding with persistent metadata, conversation history, and the ability to inspect vectors and context for debugging and trust.
+
+# Core Features  
+- **Authentication & User Management**  
+  - What it does: Provides simple token-based login, session management, and user identity for scoping data.  
+  - Why it's important: Ensures that document uploads, conversations, and vector data are securely associated with specific users and protected routes.  
+  - How it works (high level): A FastAPI backend with a `users` and `sessions` table in SQLite, password hashing via bcrypt/passlib, and token-based authentication using a `Bearer <token>` header on protected endpoints.
+
+- **Document Upload & Parsing (Multi-format)**  
+  - What it does: Accepts uploads of PDFs, Office documents, HTML/Markdown/CSV, and images, then extracts and chunks text for embedding.  
+  - Why it's important: High-quality, multi-format ingestion is the foundation of accurate RAG and determines the quality of downstream answers.  
+  - How it works (high level): Files are uploaded via a FastAPI endpoint, temporarily saved, processed by Docling (with PDF fallback to `pypdf`), chunked (~1000 chars, 200 overlap, sentence-aware), and passed to the embedding pipeline.
+
+- **Vector Store & RAG Backend (Milvus + OpenAI)**  
+  - What it does: Stores chunk embeddings in Milvus, performs similarity search, and uses OpenAI to generate answers with retrieved context and conversation history.  
+  - Why it's important: Enables scalable, efficient semantic search over document contents with explainable context for each answer.  
+  - How it works (high level): A Milvus collection `pdf_chunks` holds `file_id`, `chunk_text`, and `embedding` (1536-dim). Queries are embedded with OpenAI, searched via Milvus (HNSW index), and the retrieved chunks plus history are fed into an OpenAI chat completion to produce the answer.
+
+- **Metadata & Conversation Persistence (SQLite)**  
+  - What it does: Persists file metadata, user accounts, sessions, conversations, and messages in a local SQLite database.  
+  - Why it's important: Enables listing files, resuming conversations, auditing usage, and enforcing per-user scoping.  
+  - How it works (high level): A `files.db` SQLite DB with normalized tables (`files`, `users`, `sessions`, `conversations`, `messages`) and helper functions to create, read, and aggregate records.
+
+- **Web Frontend (ReactJS)**  
+  - What it does: Provides an authenticated UI for login, file upload, file selection, chat-style querying, conversation history, and vector inspection.  
+  - Why it's important: Offers a modern, intuitive and educational interface for interacting with the RAG system without needing API knowledge.  
+  - How it works (high level): A React app (served by FastAPI) implements login, sidebar navigation (files, upload, profile), a chat interface with options for similarity and embedding debug views, and an optional inspector panel.
+
+# User Experience  
+- **User Personas**  
+  - **Technical analyst / engineer**: Wants to interrogate large technical documents and inspect the underlying vectors and similarities.  
+  - **Knowledge worker / PM / legal**: Needs a simple upload-and-ask interface with trustworthy, cited answers.  
+  - **Developer / operator**: Needs a self-hostable, debuggable RAG stack to experiment with Milvus, OpenAI, and document parsing.
+
+- **Key User Flows**  
+  - **Authentication Flow**  
+    - User navigates to the app and sees a login page.  
+    - Enters username/password and submits; on success, receives a token stored in `localStorage`.  
+    - All subsequent API calls include `Authorization: Bearer <token>`, and protected routes return 401 without a valid token.
+  - **Document Upload & Indexing Flow**  
+    - From the main app, the user opens the upload section, selects a document, and submits.  
+    - The backend extracts text, chunks it, generates embeddings, inserts them into Milvus, and writes metadata into SQLite (`files` table).  
+    - The UI shows upload status, resulting `file_id`, and the file appears in the files list with stats.
+  - **Ask Questions / Chat Flow**  
+    - The user selects a file from the sidebar, creating or resuming a conversation.  
+    - Enters a query in the chat input; the app sends the query, `file_id`, and any existing `conversation_id` + `message_history` to the query endpoint.  
+    - The backend retrieves context via Milvus, calls OpenAI chat completion, stores messages in SQLite, and returns the answer plus optional similarity and embedding info.  
+    - The UI appends the answer and maintains scroll position, enabling follow-up questions in the same conversation.
+  - **Conversation Management Flow**  
+    - Users can start a new conversation for a selected file, see a dropdown of previous conversations, and switch between them.  
+    - Conversation state is persisted in the backend and summarized in the UI for quick navigation.
+  - **Vector Inspection Flow**  
+    - Advanced users open the inspector panel, configure filters (e.g., `file_id`, `limit`, `show_vectors`).  
+    - The backend returns chunks and optionally vectors; the UI renders text and metadata and can show the raw embedding dimension-wise.
+
+- **UI/UX Considerations**  
+  - Clean, responsive layout with a clear separation between navigation (sidebar), chat area, and optional inspector.  
+  - Clear indication of the selected file and conversation, with simple controls for new conversations and toggling debug options.  
+  - Thoughtful error and loading states for login, upload, queries, and inspector actions.  
+  - Graceful handling of token expiration (auto-logout or prompt to re-login) and connectivity issues.
+</context>
+<PRD>
+# Technical Architecture  
+- **System Components**  
+  - **Backend**: FastAPI application served by Uvicorn, responsible for HTTP APIs, auth, document ingestion, RAG logic, and static file serving.  
+  - **Vector DB**: Milvus Standalone via Docker Compose (etcd + MinIO + Attu) or Milvus Lite embedded, configurable via `USE_MILVUS_LITE`.  
+  - **RAG Logic**: OpenAI `text-embedding-3-small` for embeddings and `gpt-3.5-turbo` (or newer) for answering, with custom prompt + conversation history.  
+  - **Document Parsing**: Docling for multi-format extraction with a PDF fallback using `pypdf`, plus chunking utilities.  
+  - **Metadata DB**: SQLite database (`files.db`) for users, sessions, files, conversations, and messages.  
+  - **Frontend**: ReactJS SPA, built (e.g., with Vite or CRA) and served by FastAPI from a `frontend/build` directory.
+
+- **Data Models**  
+  - **Milvus Collection `pdf_chunks`**  
+    - Fields:  
+      - `id`: INT64, primary key, `auto_id`.  
+      - `file_id`: `VARCHAR(255)` (links to SQLite `files.file_id`).  
+      - `chunk_text`: `VARCHAR(10000)` (raw text chunk).  
+      - `embedding`: `FLOAT_VECTOR(1536)` (OpenAI embedding).  
+    - Index: HNSW on `embedding` with `metric_type=L2`, `M=16`, `efConstruction=200`; collection is loaded on startup.  
+  - **SQLite `files.db` Tables**  
+    - `files(file_id, filename, file_type, file_size, chunks_count, vectors_count, status, uploaded_at, user_id)`  
+    - `users(user_id, username, password_hash, created_at)`  
+    - `sessions(session_id, user_id, token, expires_at, created_at)`  
+    - `conversations(conversation_id, file_id, user_id, created_at, updated_at)`  
+    - `messages(message_id, conversation_id, role, content, created_at)`
+
+- **APIs and Integrations**  
+  - **Authentication**  
+    - `POST /login`: `{ username, password } → { token, user_id }`, creates a session record and returns a token.  
+    - `POST /logout`: Invalidates the session token (optional; can also be handled client-side).  
+    - `GET /me`: Returns current user info if token is valid.  
+    - All protected endpoints require `Authorization: Bearer <token>`; tokens are validated against `sessions` and expiration.
+  - **File & RAG Endpoints**  
+    - `POST /upload-pdf` (protected): Accepts a single file upload, extracts and chunks text, embeds chunks, inserts into Milvus, writes metadata into SQLite, returns file info and counts.  
+    - `POST /query` (protected): Body `{ file_id, query, conversation_id?, message_history? }` and query params `show_similarity`, `show_query_embedding`.  
+      - Computes query embedding, runs Milvus search (filtered by `file_id`), optionally returns similarity stats and query embedding, calls OpenAI chat completion with context and history, persists messages, and returns `{ answer, conversation_id, message_id, file_id, query, ... }`.  
+  - **Metadata & Conversations**  
+    - `GET /files` (protected): Lists latest files and aggregate stats for the authenticated user.  
+    - `GET /files/{file_id}` (protected): Returns a single file’s metadata.  
+    - `GET /conversations` (protected): Lists the user’s conversation sessions.  
+    - `GET /conversations/{conversation_id}` (protected): Returns a specific conversation’s message history.  
+  - **Vector Inspection**  
+    - `GET /inspect-vectors` (protected): Query params `file_id`, `limit`, `full_content`, `show_vectors`.  
+      - When `show_vectors=true`, executes Milvus search with a dummy zero vector to fetch embeddings (1536 floats) and associated text chunks.  
+  - **Frontend Serving**  
+    - Root `/` and unmatched routes return React’s `index.html`; static assets are served from the built frontend directory.
+
+- **Infrastructure Requirements**  
+  - Docker Compose stack for Milvus Standalone (etcd, MinIO, Milvus, Attu) with volumes mounted under `volumes/`.  
+  - Environment variables for OpenAI API keys and Milvus mode (Lite vs Standalone).  
+  - Python virtual environment with pinned dependencies from `requirements.txt`.  
+  - Node.js environment for building the React frontend.
+
+# Development Roadmap  
+- **Phase 1: Backend Foundations (MVP Core)**  
+  - Initialize Python project, virtualenv, and `requirements.txt` with FastAPI, Uvicorn, Docling, Milvus client, OpenAI, bcrypt/passlib, `python-multipart`, etc.  
+  - Implement SQLite schema and helpers (`database.py`) including all required tables and basic CRUD for files, users, sessions, conversations, and messages.  
+  - Implement Milvus schema and client (`models/schema.py`, `milvus_client.py`) including collection creation, index configuration, connection helpers, insert/search/inspect utilities.  
+  - Implement document extraction and chunking (`pdf_utils.py`) including Docling integration, PDF fallback, and chunking with size/overlap and sentence-awareness.  
+  - Implement RAG logic (`rag.py`) for embedding generation, query embedding, cosine similarity, context retrieval, and answer generation.
+
+- **Phase 2: Authentication & API Surface**  
+  - Implement auth utilities (`auth.py`) for password hashing, token generation, session validation, and `get_current_user` dependency.  
+  - Implement FastAPI app (`main.py`) with startup logic (DB init, Milvus connection and `collection.load()`), CORS, and static mounts.  
+  - Implement and wire up `/login`, `/logout`, `/me`, `/upload-pdf`, `/query`, `/files`, `/files/{file_id}`, `/conversations`, `/conversations/{conversation_id}`, and `/inspect-vectors` endpoints.  
+  - Ensure proper error handling, input validation, and 401 responses for unauthorized access.
+
+- **Phase 3: React Frontend (Initial UI)**  
+  - Scaffold React app under `frontend/` using Vite or CRA; configure build output to `frontend/build`.  
+  - Implement `Login` page, `App` shell, basic routes, and token storage in `localStorage`.  
+  - Implement initial `ChatInterface`, `FileUpload`, and `FileList` components with API integration via a central `services/api` module.  
+  - Support basic conversation creation, querying, and displaying answers.
+
+- **Phase 4: UX Enhancements & Inspector**  
+  - Add conversation history listing/switching, new conversation controls, and improved message rendering (`MessageBubble`).  
+  - Implement `VectorInspector` UI that consumes `/inspect-vectors` and displays chunks and optional vectors.  
+  - Add checkboxes/toggles for similarity scores and query embedding debugging in the chat interface.  
+  - Improve loading states, error presentation, and auto-scroll behavior.
+
+- **Phase 5: Hardening, Observability & Docs**  
+  - Add structured logging for major steps (login, upload, extract, chunk, embed, insert, query, answer, conversation creation).  
+  - Validate and limit message history length per query to control token usage.  
+  - Finalize `README.md` with setup, run, and troubleshooting instructions.  
+  - Add a `reset_milvus.py` utility to drop/recreate the Milvus collection for maintenance and testing.
+
+# Logical Dependency Chain  
+- **Foundation First: Storage & RAG Core**  
+  - Start with SQLite schema and helper functions, then Milvus schema and client, then document parsing and RAG utilities.  
+  - Rationale: All higher-level features (upload, query, conversations) depend on reliable storage and search layers.
+- **APIs Next: Auth & Ingestion**  
+  - Implement authentication and core endpoints (`/login`, `/upload-pdf`, `/query`) once storage and RAG are ready.  
+  - This yields a usable backend that can be exercised via tools like curl or Postman before the UI exists.  
+  - Prioritize a path where a user can: login → upload a file → run a query and get a context-backed answer.
+- **Frontend After: Visible MVP**  
+  - Once the core backend endpoints are stable, build the React login and main chat interface to reach a visible MVP quickly.  
+  - Implement minimal flows first (single file, linear conversation), then iterate on conversation management and inspection.  
+  - Defer advanced inspector controls and detailed debug views until the basic chat + upload path is robust.
+- **Progressive Enhancement**  
+  - Once MVP is working end-to-end, refine performance (Milvus index tuning, connection pooling), improve UX, and expand inspection and debugging capabilities.
+
+# Risks and Mitigations  
+- **Technical Challenges (Milvus & Docling Integration)**  
+  - Risk: Schema mismatches, index misconfiguration, or extraction failures for edge-case documents.  
+  - Mitigation: Start with a well-defined `pdf_chunks` schema, add clear error logging, provide a fallback extraction path (`pypdf`), and test a variety of document types early.
+- **RAG Quality & Token Limits**  
+  - Risk: Poor chunking or excessive message history leading to suboptimal answers or token overuse.  
+  - Mitigation: Use sentence-aware chunking, tune chunk size/overlap, limit message history (e.g., last 10 messages), and include similarity/embedding debug outputs to inspect behavior.
+- **Authentication & Security Simplification**  
+  - Risk: Simple token-based auth might miss best practices (e.g., refresh tokens, revocation lists).  
+  - Mitigation: Keep the design intentionally simple but enforce expiration, validate tokens on each request, and scope data by `user_id`.  
+- **Operational Complexity (Milvus Stack)**  
+  - Risk: Docker Compose Milvus stack (etcd, MinIO, Attu) can be heavy or tricky to operate.  
+  - Mitigation: Support Milvus Lite mode via a config flag for simpler local development; document operational steps and troubleshooting clearly in the README.
+
+# Appendix  
+- **Research & References**  
+  - Milvus documentation for schema design, HNSW indexing, and search APIs.  
+  - OpenAI API documentation for embeddings and chat completions.  
+  - Docling documentation and examples for multi-format document parsing.  
+- **Technical Specifications Summary**  
+  - Embedding model: `text-embedding-3-small`, dimension 1536.  
+  - Chat model: `gpt-3.5-turbo` or compatible newer model.  
+  - Chunking defaults: `chunk_size ≈ 1000`, `overlap ≈ 200`, sentence-aware where possible.  
+  - Milvus index: HNSW (`metric_type=L2`, `M=16`, `efConstruction=200`).  
+  - Authentication: token-based, stored in `sessions` table with ~24h expiration.  
+  - Frontend: ReactJS SPA with token stored in `localStorage`, API calls using `Authorization: Bearer <token>`.  
+</PRD>
